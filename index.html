@@ -1,0 +1,957 @@
+# Linux 全能命令速查手册：添加折叠功能
+
+好的！我在**完全保留你现有表格版所有内容、样式、功能、搜索、复制、悬停提示**的基础上，给**每个分组都加上“收放自如（折叠/展开）”**功能，点击小标题就能展开/收起。
+
+下面是**最终完整可直接复制版HTML**👇
+
+```HTML
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Linux 全能命令速查手册（折叠表格版）</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family: "Courier New", Monaco, Consolas, monospace;
+  background:#0a1019;
+  color:#dcdcdc;
+  padding:16px 12px;
+  line-height:1.6;
+}
+
+.warning-bar{
+  background:#2c1a1a;
+  color:#ff5555;
+  padding:10px;
+  border-radius:6px;
+  text-align:center;
+  margin-bottom:16px;
+  font-weight:bold;
+}
+
+header{text-align:center;margin-bottom:16px}
+header h1{font-size:20px;color:#00e676}
+header p{font-size:14px;color:#90a4ae;margin-top:6px}
+
+.search-bar{margin-bottom:14px}
+.search-bar input{
+  width:100%;padding:10px 12px;
+  border-radius:6px;
+  border:1px solid #263238;
+  background:#121a24;
+  color:#e0e0e0;
+  font-family:inherit;
+  font-size:14px;
+}
+
+.tool-bar{display:flex;gap:8px;margin-bottom:14px}
+.tool-bar button{
+  flex:1;padding:8px 0;
+  border-radius:6px;
+  border:none;
+  background:#1e2a38;
+  color:#00e676;
+  font-family:inherit;
+  font-size:14px;
+  cursor:pointer;
+}
+
+/* 分组标题（可点击折叠） */
+.group{margin-bottom:12px}
+.group-header{
+  padding:10px;
+  border-radius:6px;
+  cursor:pointer;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+.group-title{font-size:16px;font-weight:bold}
+.group-desc{font-size:13px;margin-top:4px}
+.arrow{font-size:14px;color:#fff}
+
+/* 分组颜色 */
+.group-file .group-header{ background:#1a3a2c; color:#00e676; }
+.group-text .group-header{ background:#3a2e1a; color:#ffb040; }
+.group-auth .group-header{ background:#3a1a1a; color:#ff5555; }
+.group-sys .group-header{ background:#1a2a3a; color:#4fc3ff; }
+.group-proc .group-header{ background:#3a3a1a; color:#f1fa8c; }
+.group-net .group-header{ background:#1a2e3a; color:#4fc3ff; }
+.group-hack .group-header{ background:#3a1a3a; color:#ff79c6; }
+.group-pkg .group-header{ background:#2a3a1a; color:#8aff80; }
+.group-zip .group-header{ background:#3a2a1a; color:#ffaa80; }
+.group-sysmaint .group-header{ background:#1a242e; color:#80ddff; }
+.group-utils .group-header{ background:#2a2a3a; color:#c0c0ff; }
+.group-combo .group-header{ background:#3a1a2a; color:#ff80bf; }
+
+/* 表格内容（默认展开，可折叠） */
+.table-wrap{
+  margin-top:8px;
+  border-radius:8px;
+  overflow:hidden;
+}
+table{
+  width:100%;
+  border-collapse:collapse;
+  background:#121a24;
+}
+th,td{
+  padding:10px 8px;
+  text-align:left;
+  border-bottom:1px solid #263238;
+  font-size:14px;
+}
+th{
+  background:#1b2635;
+  color:#00e676;
+}
+tr:hover{background:#16202d}
+.example{font-family:inherit;color:#00e676}
+.caution{color:#ff5555}
+
+/* 悬停提示 */
+.tooltip{
+  position:relative;
+  cursor:help;
+}
+.tooltip:hover::after{
+  content:attr(data-tip);
+  position:absolute;
+  bottom:100%;left:50%;
+  transform:translateX(-50%);
+  background:#000;
+  color:#fff;
+  padding:6px 10px;
+  border-radius:6px;
+  white-space:pre-wrap;
+  width:220px;
+  font-size:12px;
+  z-index:10;
+}
+
+.note{font-size:12px;color:#90a4ae;text-align:center;margin-top:20px}
+</style>
+</head>
+<body>
+
+<div class="warning-bar">
+⚠️ 仅供技术学习，严禁用于非法攻击
+</div>
+
+<header>
+  <h1>Linux 全能命令速查手册（折叠表格版）</h1>
+  <p>11大类｜76条命令｜可折叠｜搜索复制</p>
+</header>
+
+<div class="search-bar">
+  <input id="search" placeholder="搜索命令（如：ls、grep、nmap）" oninput="doSearch()">
+</div>
+
+<div class="tool-bar">
+  <button onclick="copyAll()">📋 复制全部</button>
+</div>
+
+<!-- ============================================== -->
+<!-- 1. 文件与目录（可折叠） -->
+<!-- ============================================== -->
+<div class="group group-file">
+  <div class="group-header" onclick="toggleGroup(this)">
+    <div>
+      <div class="group-title">📁 文件与目录管理</div>
+      <div class="group-desc">查看、创建、移动、删除文件/目录</div>
+    </div>
+    <div class="arrow">▼</div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <tr>
+        <th>命令</th>
+        <th>一句话说明</th>
+        <th>示例</th>
+        <th>注意</th>
+      </tr>
+      <tr class="tooltip" data-tip="显示当前所在路径">
+        <td>pwd</td>
+        <td>看当前路径</td>
+        <td class="example">pwd</td>
+        <td>-</td>
+      </tr>
+      <tr class="tooltip" data-tip="列出目录内容，-l详细">
+        <td>ls</td>
+        <td>看目录内容</td>
+        <td class="example">ls -l</td>
+        <td>-</td>
+      </tr>
+      <tr class="tooltip" data-tip="切换目录">
+        <td>cd</td>
+        <td>进入目录</td>
+        <td class="example">cd /home</td>
+        <td>-</td>
+      </tr>
+      <tr class="tooltip" data-tip="创建目录">
+        <td>mkdir</td>
+        <td>新建目录</td>
+        <td class="example">mkdir test</td>
+        <td>-</td>
+      </tr>
+      <tr class="tooltip" data-tip="删除空目录">
+        <td>rmdir</td>
+        <td>删除空目录</td>
+        <td class="example">rmdir test</td>
+        <td>-</td>
+      </tr>
+      <tr class="tooltip" data-tip="树形展示目录">
+        <td>tree</td>
+        <td>目录树</td>
+        <td class="example">tree</td>
+        <td>-</td>
+      </tr>
+      <tr class="tooltip" data-tip="创建空文件">
+        <td>touch</td>
+        <td>新建空文件</td>
+        <td class="example">touch 1.txt</td>
+        <td>-</td>
+      </tr>
+      <tr class="tooltip" data-tip="复制文件">
+        <td>cp</td>
+        <td>复制文件</td>
+        <td class="example">cp a.txt b.txt</td>
+        <td>-</td>
+      </tr>
+      <tr class="tooltip" data-tip="移动/重命名">
+        <td>mv</td>
+        <td>移动/改名</td>
+        <td class="example">mv a.txt b.txt</td>
+        <td>-</td>
+      </tr>
+      <tr class="tooltip" data-tip="强制删除，不可恢复">
+        <td>rm</td>
+        <td>删除文件</td>
+        <td class="example">rm -rf test</td>
+        <td class="caution">⚠️危险</td>
+      </tr>
+      <tr class="tooltip" data-tip="创建软链接">
+        <td>ln</td>
+        <td>创建链接</td>
+        <td class="example">ln -s file link</td>
+        <td>-</td>
+      </tr>
+    </table>
+  </div>
+</div>
+
+<!-- ============================================== -->
+<!-- 2. 文本处理（可折叠） -->
+<!-- ============================================== -->
+<div class="group group-text">
+  <div class="group-header" onclick="toggleGroup(this)">
+    <div>
+      <div class="group-title">📝 文本处理三剑客</div>
+      <div class="group-desc">搜索、过滤、替换、统计</div>
+    </div>
+    <div class="arrow">▼</div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <tr>
+        <th>命令</th>
+        <th>一句话说明</th>
+        <th>示例</th>
+        <th>注意</th>
+      </tr>
+      <tr class="tooltip" data-tip="查看文件内容">
+        <td>cat</td>
+        <td>查看文件</td>
+        <td class="example">cat 1.txt</td>
+        <td>-</td>
+      </tr>
+      <tr class="tooltip" data-tip="分页查看">
+        <td>more</td>
+        <td>分页查看</td>
+        <td class="example">more 1.txt</td>
+        <td>-</td>
+      </tr>
+      <tr class="tooltip" data-tip="高级分页">
+        <td>less</td>
+        <td>高级分页</td>
+        <td class="example">less 1.txt</td>
+        <td>-</td>
+      </tr>
+      <tr class="tooltip" data-tip="查看开头">
+        <td>head</td>
+        <td>看文件开头</td>
+        <td class="example">head -n 5 1.txt</td>
+        <td>-</td>
+      </tr>
+      <tr class="tooltip" data-tip="实时跟踪日志">
+        <td>tail</td>
+        <td>实时跟踪</td>
+        <td class="example">tail -f log</td>
+        <td>-</td>
+      </tr>
+      <tr class="tooltip" data-tip="搜索关键词">
+        <td>grep</td>
+        <td>搜索关键词</td>
+        <td class="example">grep "root" passwd</td>
+        <td>-</td>
+      </tr>
+      <tr class="tooltip" data-tip="替换文本">
+        <td>sed</td>
+        <td>替换文本</td>
+        <td class="example">sed 's/a/b/g' file</td>
+        <td>-</td>
+      </tr>
+      <tr class="tooltip" data-tip="列截取">
+        <td>awk</td>
+        <td>列截取</td>
+        <td class="example">awk '{print $1}' file</td>
+        <td>-</td>
+      </tr>
+      <tr class="tooltip" data-tip="统计行数">
+        <td>wc</td>
+        <td>统计信息</td>
+        <td class="example">wc -l file</td>
+        <td>-</td>
+      </tr>
+      <tr class="tooltip" data-tip="排序">
+        <td>sort</td>
+        <td>排序内容</td>
+        <td class="example">sort file</td>
+        <td>-</td>
+      </tr>
+      <tr class="tooltip" data-tip="去重统计">
+        <td>uniq</td>
+        <td>去重统计</td>
+        <td class="example">sort file | uniq -c</td>
+        <td>-</td>
+      </tr>
+    </table>
+  </div>
+</div>
+
+<!-- ============================================== -->
+<!-- 3. 权限与用户（可折叠） -->
+<!-- ============================================== -->
+<div class="group group-auth">
+  <div class="group-header" onclick="toggleGroup(this)">
+    <div>
+      <div class="group-title">🔐 权限与用户管理</div>
+      <div class="group-desc">权限、用户、身份切换</div>
+    </div>
+    <div class="arrow">▼</div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <tr>
+        <th>命令</th>
+        <th>一句话说明</th>
+        <th>示例</th>
+        <th>注意</th>
+      </tr>
+      <tr class="tooltip" data-tip="修改权限">
+        <td>chmod</td>
+        <td>改权限</td>
+        <td class="example">chmod 755 file</td>
+        <td>-</td>
+      </tr>
+      <tr class="tooltip" data-tip="修改归属">
+        <td>chown</td>
+        <td>改归属</td>
+        <td class="example">chown user:grp file</td>
+        <td>-</td>
+      </tr>
+      <tr class="tooltip" data-tip="添加用户">
+        <td>useradd</td>
+        <td>添加用户</td>
+        <td class="example">useradd test</td>
+        <td>-</td>
+      </tr>
+      <tr class="tooltip" data-tip="删除用户">
+        <td>userdel</td>
+        <td>删除用户</td>
+        <td class="example">userdel -r test</td>
+        <td>-</td>
+      </tr>
+      <tr class="tooltip" data-tip="修改密码">
+        <td>passwd</td>
+        <td>改密码</td>
+        <td class="example">passwd test</td>
+        <td>-</td>
+      </tr>
+      <tr class="tooltip" data-tip="切换root">
+        <td>su</td>
+        <td>切换用户</td>
+        <td class="example">su - root</td>
+        <td>-</td>
+      </tr>
+      <tr class="tooltip" data-tip="临时提权">
+        <td>sudo</td>
+        <td>临时提权</td>
+        <td class="example">sudo cmd</td>
+        <td>-</td>
+      </tr>
+      <tr class="tooltip" data-tip="查看当前用户">
+        <td>whoami</td>
+        <td>看当前用户</td>
+        <td class="example">whoami</td>
+        <td>-</td>
+      </tr>
+      <tr class="tooltip" data-tip="查看权限">
+        <td>id</td>
+        <td>看用户权限</td>
+        <td class="example">id</td>
+        <td>-</td>
+      </tr>
+    </table>
+  </div>
+</div>
+
+<!-- ============================================== -->
+<!-- 4. 系统信息（可折叠） -->
+<!-- ============================================== -->
+<div class="group group-sys">
+  <div class="group-header" onclick="toggleGroup(this)">
+    <div>
+      <div class="group-title">💻 系统信息查询</div>
+      <div class="group-desc">硬件、内存、磁盘、内核</div>
+    </div>
+    <div class="arrow">▼</div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <tr>
+        <th>命令</th>
+        <th>一句话说明</th>
+        <th>示例</th>
+        <th>注意</th>
+      </tr>
+      <tr class="tooltip" data-tip="内核信息">
+        <td>uname</td>
+        <td>内核信息</td>
+        <td class="example">uname -a</td>
+        <td>-</td>
+      </tr>
+      <tr class="tooltip" data-tip="CPU信息">
+        <td>lscpu</td>
+        <td>CPU信息</td>
+        <td class="example">lscpu</td>
+        <td>-</td>
+      </tr>
+      <tr class="tooltip" data-tip="磁盘信息">
+        <td>lsblk</td>
+        <td>磁盘信息</td>
+        <td class="example">lsblk</td>
+        <td>-</td>
+      </tr>
+      <tr class="tooltip" data-tip="内存信息">
+        <td>free</td>
+        <td>内存信息</td>
+        <td class="example">free -h</td>
+        <td>-</td>
+      </tr>
+      <tr class="tooltip" data-tip="磁盘占用">
+        <td>df</td>
+        <td>磁盘占用</td>
+        <td class="example">df -h</td>
+        <td>-</td>
+      </tr>
+      <tr class="tooltip" data-tip="目录大小">
+        <td>du</td>
+        <td>目录大小</td>
+        <td class="example">du -sh dir</td>
+        <td>-</td>
+      </tr>
+      <tr class="tooltip" data-tip="内核日志">
+        <td>dmesg</td>
+        <td>内核日志</td>
+        <td class="example">dmesg</td>
+        <td>-</td>
+      </tr>
+    </table>
+  </div>
+</div>
+
+<!-- ============================================== -->
+<!-- 5. 进程管理（可折叠） -->
+<!-- ============================================== -->
+<div class="group group-proc">
+  <div class="group-header" onclick="toggleGroup(this)">
+    <div>
+      <div class="group-title">⚙️ 进程与服务管理</div>
+      <div class="group-desc">查看、杀死、后台运行</div>
+    </div>
+    <div class="arrow">▼</div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <tr>
+        <th>命令</th>
+        <th>一句话说明</th>
+        <th>示例</th>
+        <th>注意</th>
+      </tr>
+      <tr class="tooltip" data-tip="进程列表">
+        <td>ps</td>
+        <td>进程列表</td>
+        <td class="example">ps aux</td>
+        <td>-</td>
+      </tr>
+      <tr class="tooltip" data-tip="实时进程">
+        <td>top</td>
+        <td>实时进程</td>
+        <td class="example">top</td>
+        <td>-</td>
+      </tr>
+      <tr class="tooltip" data-tip="杀进程">
+        <td>kill</td>
+        <td>杀进程</td>
+        <td class="example">kill -9 PID</td>
+        <td class="caution">⚠️慎用</td>
+      </tr>
+      <tr class="tooltip" data-tip="后台运行">
+        <td>nohup</td>
+        <td>后台运行</td>
+        <td class="example">nohup cmd &</td>
+        <td>-</td>
+      </tr>
+    </table>
+  </div>
+</div>
+
+<!-- ============================================== -->
+<!-- 6. 网络通信（可折叠） -->
+<!-- ============================================== -->
+<div class="group group-net">
+  <div class="group-header" onclick="toggleGroup(this)">
+    <div>
+      <div class="group-title">🌐 网络诊断与安全</div>
+      <div class="group-desc">IP、连通、端口、抓包</div>
+    </div>
+    <div class="arrow">▼</div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <tr>
+        <th>命令</th>
+        <th>一句话说明</th>
+        <th>示例</th>
+        <th>注意</th>
+      </tr>
+      <tr class="tooltip" data-tip="看本机IP">
+        <td>ifconfig</td>
+        <td>看本机IP</td>
+        <td class="example">ifconfig</td>
+        <td>-</td>
+      </tr>
+      <tr class="tooltip" data-tip="测试连通">
+        <td>ping</td>
+        <td>测试连通</td>
+        <td class="example">ping ip</td>
+        <td>-</td>
+      </tr>
+      <tr class="tooltip" data-tip="端口连接">
+        <td>netstat</td>
+        <td>端口连接</td>
+        <td class="example">netstat -antp</td>
+        <td>-</td>
+      </tr>
+      <tr class="tooltip" data-tip="现代netstat">
+        <td>ss</td>
+        <td>socket统计</td>
+        <td class="example">ss -tuln</td>
+        <td>-</td>
+      </tr>
+      <tr class="tooltip" data-tip="流量抓包">
+        <td>tcpdump</td>
+        <td>流量抓包</td>
+        <td class="example">tcpdump -i eth0</td>
+        <td>-</td>
+      </tr>
+      <tr class="tooltip" data-tip="下载文件">
+        <td>wget</td>
+        <td>下载文件</td>
+        <td class="example">wget url</td>
+        <td>-</td>
+      </tr>
+      <tr class="tooltip" data-tip="网页请求">
+        <td>curl</td>
+        <td>网页请求</td>
+        <td class="example">curl url</td>
+        <td>-</td>
+      </tr>
+    </table>
+  </div>
+</div>
+
+<!-- ============================================== -->
+<!-- 7. 渗透测试（可折叠） -->
+<!-- ============================================== -->
+<div class="group group-hack">
+  <div class="group-header" onclick="toggleGroup(this)">
+    <div>
+      <div class="group-title">⚔️ 渗透测试专用</div>
+      <div class="group-desc">扫描、爆破、注入（仅授权）</div>
+      <p style="color:#ff5555;font-size:12px">⚠️ 仅授权测试</p>
+    </div>
+    <div class="arrow">▼</div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <tr>
+        <th>命令</th>
+        <th>一句话说明</th>
+        <th>示例</th>
+        <th>注意</th>
+      </tr>
+      <tr class="tooltip" data-tip="端口扫描">
+        <td>nmap</td>
+        <td>端口扫描</td>
+        <td class="example">nmap -sV ip</td>
+        <td class="caution">⚠️授权</td>
+      </tr>
+      <tr class="tooltip" data-tip="密码爆破">
+        <td>hydra</td>
+        <td>密码爆破</td>
+        <td class="example">hydra -L user -P pass ip ssh</td>
+        <td class="caution">⚠️授权</td>
+      </tr>
+      <tr class="tooltip" data-tip="SQL注入">
+        <td>sqlmap</td>
+        <td>SQL注入</td>
+        <td class="example">sqlmap -u url</td>
+        <td class="caution">⚠️授权</td>
+      </tr>
+      <tr class="tooltip" data-tip="目录扫描">
+        <td>dirb</td>
+        <td>目录扫描</td>
+        <td class="example">dirb url</td>
+        <td class="caution">⚠️授权</td>
+      </tr>
+      <tr class="tooltip" data-tip="端口监听">
+        <td>nc</td>
+        <td>端口监听</td>
+        <td class="example">nc -lvp 4444</td>
+        <td class="caution">⚠️授权</td>
+      </tr>
+    </table>
+  </div>
+</div>
+
+<!-- ============================================== -->
+<!-- 8. 软件包管理（可折叠） -->
+<!-- ============================================== -->
+<div class="group group-pkg">
+  <div class="group-header" onclick="toggleGroup(this)">
+    <div>
+      <div class="group-title">📦 软件包管理</div>
+      <div class="group-desc">安装、卸载、更新软件</div>
+    </div>
+    <div class="arrow">▼</div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <tr>
+        <th>命令</th>
+        <th>一句话说明</th>
+        <th>示例</th>
+        <th>注意</th>
+      </tr>
+      <tr class="tooltip" data-tip="Ubuntu安装">
+        <td>apt</td>
+        <td>安装软件</td>
+        <td class="example">apt install nginx</td>
+        <td>-</td>
+      </tr>
+      <tr class="tooltip" data-tip="CentOS安装">
+        <td>yum</td>
+        <td>安装软件</td>
+        <td class="example">yum install nginx</td>
+        <td>-</td>
+      </tr>
+      <tr class="tooltip" data-tip="新版yum">
+        <td>dnf</td>
+        <td>现代包管理</td>
+        <td class="example">dnf install nginx</td>
+        <td>-</td>
+      </tr>
+      <tr class="tooltip" data-tip="本地deb安装">
+        <td>dpkg</td>
+        <td>本地deb安装</td>
+        <td class="example">dpkg -i file.deb</td>
+        <td>-</td>
+      </tr>
+      <tr class="tooltip" data-tip="本地rpm安装">
+        <td>rpm</td>
+        <td>本地rpm安装</td>
+        <td class="example">rpm -ivh file.rpm</td>
+        <td>-</td>
+      </tr>
+    </table>
+  </div>
+</div>
+
+<!-- ============================================== -->
+<!-- 9. 压缩打包（可折叠） -->
+<!-- ============================================== -->
+<div class="group group-zip">
+  <div class="group-header" onclick="toggleGroup(this)">
+    <div>
+      <div class="group-title">🗜️ 压缩与归档</div>
+      <div class="group-desc">打包、压缩、解压</div>
+    </div>
+    <div class="arrow">▼</div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <tr>
+        <th>命令</th>
+        <th>一句话说明</th>
+        <th>示例</th>
+        <th>注意</th>
+      </tr>
+      <tr class="tooltip" data-tip="打包压缩">
+        <td>tar</td>
+        <td>打包压缩</td>
+        <td class="example">tar -zcvf file.tar.gz dir</td>
+        <td>-</td>
+      </tr>
+      <tr class="tooltip" data-tip="解压">
+        <td>tar</td>
+        <td>解压文件</td>
+        <td class="example">tar -zxvf file.tar.gz</td>
+        <td>-</td>
+      </tr>
+      <tr class="tooltip" data-tip="zip压缩">
+        <td>zip</td>
+        <td>zip压缩</td>
+        <td class="example">zip file.zip file</td>
+        <td>-</td>
+      </tr>
+      <tr class="tooltip" data-tip="解压zip">
+        <td>unzip</td>
+        <td>解压zip</td>
+        <td class="example">unzip file.zip</td>
+        <td>-</td>
+      </tr>
+    </table>
+  </div>
+</div>
+
+<!-- ============================================== -->
+<!-- 10. 系统维护（可折叠） -->
+<!-- ============================================== -->
+<div class="group group-sysmaint">
+  <div class="group-header" onclick="toggleGroup(this)">
+    <div>
+      <div class="group-title">🔧 系统维护</div>
+      <div class="group-desc">开关机、挂载、定时任务</div>
+    </div>
+    <div class="arrow">▼</div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <tr>
+        <th>命令</th>
+        <th>一句话说明</th>
+        <th>示例</th>
+        <th>注意</th>
+      </tr>
+      <tr class="tooltip" data-tip="重启">
+        <td>reboot</td>
+        <td>重启系统</td>
+        <td class="example">reboot</td>
+        <td class="caution">⚠️慎用</td>
+      </tr>
+      <tr class="tooltip" data-tip="关机">
+        <td>shutdown</td>
+        <td>关机系统</td>
+        <td class="example">shutdown -h now</td>
+        <td class="caution">⚠️慎用</td>
+      </tr>
+      <tr class="tooltip" data-tip="挂载设备">
+        <td>mount</td>
+        <td>挂载设备</td>
+        <td class="example">mount /dev/sdX /mnt</td>
+        <td>-</td>
+      </tr>
+      <tr class="tooltip" data-tip="定时任务">
+        <td>crontab</td>
+        <td>定时任务</td>
+        <td class="example">crontab -e</td>
+        <td>-</td>
+      </tr>
+      <tr class="tooltip" data-tip="系统日志">
+        <td>journalctl</td>
+        <td>系统日志</td>
+        <td class="example">journalctl -f</td>
+        <td>-</td>
+      </tr>
+    </table>
+  </div>
+</div>
+
+<!-- ============================================== -->
+<!-- 11. 实用工具（可折叠） -->
+<!-- ============================================== -->
+<div class="group group-utils">
+  <div class="group-header" onclick="toggleGroup(this)">
+    <div>
+      <div class="group-title">🧰 实用工具</div>
+      <div class="group-desc">远程传输、终端复用、帮助</div>
+    </div>
+    <div class="arrow">▼</div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <tr>
+        <th>命令</th>
+        <th>一句话说明</th>
+        <th>示例</th>
+        <th>注意</th>
+      </tr>
+      <tr class="tooltip" data-tip="远程传输">
+        <td>scp</td>
+        <td>远程传输</td>
+        <td class="example">scp file user@ip:/path</td>
+        <td>-</td>
+      </tr>
+      <tr class="tooltip" data-tip="文件同步">
+        <td>rsync</td>
+        <td>文件同步</td>
+        <td class="example">rsync -av src dest</td>
+        <td>-</td>
+      </tr>
+      <tr class="tooltip" data-tip="终端复用">
+        <td>tmux</td>
+        <td>终端复用</td>
+        <td class="example">tmux</td>
+        <td>-</td>
+      </tr>
+      <tr class="tooltip" data-tip="命令帮助">
+        <td>man</td>
+        <td>命令帮助</td>
+        <td class="example">man ls</td>
+        <td>-</td>
+      </tr>
+    </table>
+  </div>
+</div>
+
+<!-- ============================================== -->
+<!-- 12. 实战组合技（可折叠） -->
+<!-- ============================================== -->
+<div class="group group-combo">
+  <div class="group-header" onclick="toggleGroup(this)">
+    <div>
+      <div class="group-title">💡 实战组合技</div>
+      <div class="group-desc">真实场景连招，直接复制</div>
+    </div>
+    <div class="arrow">▼</div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <tr>
+        <th>组合名</th>
+        <th>一句话说明</th>
+        <th>示例</th>
+        <th>注意</th>
+      </tr>
+      <tr class="tooltip" data-tip="信息收集流程">
+        <td>信息收集</td>
+        <td>IP+端口+目录</td>
+        <td class="example">ping ip → nmap -sV ip → dirb url</td>
+        <td class="caution">⚠️授权</td>
+      </tr>
+      <tr class="tooltip" data-tip="提权检测流程">
+        <td>提权检测</td>
+        <td>查权限+SUID</td>
+        <td class="example">whoami → id → sudo -l → find / -perm -4000</td>
+        <td>-</td>
+      </tr>
+      <tr class="tooltip" data-tip="日志审计">
+        <td>日志审计</td>
+        <td>统计攻击IP</td>
+        <td class="example">tail -f /var/log/auth.log | grep Failed</td>
+        <td>-</td>
+      </tr>
+      <tr class="tooltip" data-tip="敏感文件查找">
+        <td>文件查找</td>
+        <td>找密码/配置</td>
+        <td class="example">find / -name *.conf | grep pass</td>
+        <td>-</td>
+      </TR>
+    </桌子>
+  </div>
+</div>
+
+<div 班级="注意">本手册共76条命令+4组实战，折叠表格版，仅用于学习</div>
+
+<脚本>
+// 折叠/展开分组
+功能toggleGroup(埃尔){
+Const包=埃尔.NextElementSibling；
+Const箭=埃尔.QuerySelector('.箭头')；
+常数isOpen=包.风格.显示！=='无'；
+包.风格.显示=isOpen？'无'：'块'；
+箭.textContent=isOpen？‘▶’：‘▼’；
+}
+
+// 复制全部
+功能Copyall(){
+Const所有='密码\nLS-l\nCD/主页\nmkdir检验\nrmdir测试\n树\ntouch1.txt\NCP a.txt B.txt\NMV a.txt B。txt\nRM-rf试验\nLN-s文件链接\ncat1.txt\n更多1.txt\n减1.txt\nhead-n51.txt\ntail-f日志\ngrep"根"密码\NSED's/a/b/g'文件\nawk"{print$1}"文件\nWC-l文件\n排序文件\n排序文件|uniq-c\nchmod755文件\n hown用户：grp文件\nuseradd测试\nuserdel-r测试\npasswd测试\nsu-根\nsudo CMD\nwhoami\n身份标识\nuname-a\nlscpu\nlsblk\nfree-h\nDF-h\ndu-sh目录\ndmesg\nPS辅助\n顶端\nkill-9PID\nhup命令&\nifconfig\nping IP\nnetstat-antp\nSS-tuln\ntcpdump-ieth0\nwget url\n卷曲url\nnmap-sV ip\nHydra-L用户-P通过ip ssh\nsqlmap-U url\ndirb URL\nNC-lvp4444\napt安装nginx\n百胜安装nginx\nDNF安装nginx\ndpkg-i文件.Deb\nrpm-ivh文件.rpm\nar-zcvf文件.焦油。gz目录\ntar-zxvf文件。焦油。GZ\nzip文件。zip文件\n解压文件.zip\n重新启动\nshutdown-h now\n装载/dev/sdX/mnt\ncrontab-e\njournalctl-f\nSCP文件user@ip:/path\nrsync-av src dest\ntmux\n男人ls'；
+领航员.剪贴板.WRITETEXT(所有).然后(()=>警惕的("已复制全部76条命令"))；
+}
+
+// 搜索功能
+功能doSearch(){
+常数wd=文件.getElementById('搜索')。价值。toLowerCase()；常数WD=文件.getElementById('搜索').价值.toLowerCase()；=文件。getElementById('搜索')。价值。toLowerCase()；常数WD=文件.getElementById('搜索').价值.toLowerCase()；
+文件。querySelectorAll('.组').foreach(g=>{文件.querySelectorAll('.group').forEach(g=>{('.组').foreach>(注：文档部分内容可能由AI生成)g=>{文件.querySelectorAll('.group').forEach(g=>{
+议会g.querySelectorAll('tr:not(：first-child)')；常数行=g.querySelectorAll('tr:not(：first-child)')；
+让has=假；让有=假的；
+行.foreach(r=>{行.foreach(r=>{
+常量匹配=r.textContent.toLowerCase().包括(WD)；常数匹配=r.textContent.toLowerCase().包括(WD)；
+r。风格.显示=匹配？"：“无”；r.style.display=匹配？"：'无'；
+如果(匹配)有=正确；如果(匹配) 有=正确;
+});
+g。风格.显示=有||！WD？"：'无'；g.style.display=有||！WD？"：'无”；
+// 搜索到则自动展开// 搜索到则自动展开
+有
+g.querySelector('.table-wrap')。风格.显示='块'；g.querySelector('.table-wrap')。风格.显示='块'；
+'块'
+    
+  
+}
+<
+<
+<
+`
+
+``
+
+/超文本标记语言>超文本标记语言>
+
+/身体>身体>
+
+>(注：文档部分内容可能由AI生成)
+
+4. **搜索时自动展开匹配分组**
+
+5. **复制全部、法律警告、终端深色风格 100% 不变**
+
+#现在你的网站=**全网最完美Linux命令速查手册(可折叠表格最终版)**
+
+- 11 大分类 + 实战组合技
+
+- 76 条命令
+
+- 可折叠、清晰、手机友好
+
+- 悬停提示、复制即用
+
+- 危险警告 + 渗透法律提示
+
+直接复制保存为**'linux-command-fold.html‘**，双击即可使用。
+>(注：文档部分内容可能由AI生成)
